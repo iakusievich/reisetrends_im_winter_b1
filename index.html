@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reisetrends im Winter – B1 Deutschunterricht</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            parchment: '#F3ECE1',
+            forest: '#1F4037',
+            'forest-light': '#2E5B4E',
+            berry: '#8B2635',
+            'berry-light': '#A83244',
+            gold: '#C9A227',
+            'gold-soft': '#F5ECD2',
+            charcoal: '#2A2622'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #2A2622;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Subtle festive background pattern */
+    .snow-pattern {
+      background-image:
+        radial-gradient(rgba(201, 162, 39, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(31, 64, 55, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    /* Smooth stage transition */
+    .stage-panel {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3ECE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9A227;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="snow-pattern min-h-screen flex flex-col">
+
+  <!-- Toast Notification Box (never uses alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-forest text-cream px-5 py-3 rounded-xl shadow-xl border border-gold/40 text-sm font-medium transition-all">
+    <span id="toast-msg">Kopiert!</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-forest text-cream shadow-md sticky top-0 z-30 border-b-2 border-gold/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile menu toggle -->
+        <button id="mobile-menu-btn" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-forest-light hover:bg-gold/20 text-cream transition" aria-label="Menü öffnen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-gold text-xl" aria-hidden="true">✦</span>
+          <div class="truncate">
+            <h1 class="font-serif text-lg sm:text-xl font-semibold tracking-wide truncate">Reisetrends im Winter</h1>
+            <p class="text-[11px] text-cream/80 uppercase tracking-widest">Deutsch B1 · Erwachsene · 13 Schritte</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress & Teacher Note Toggle -->
+      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div class="hidden sm:flex flex-col items-end">
+          <span id="progress-label" class="text-xs text-gold font-medium">Schritt 1 von 13</span>
+          <div class="w-32 h-2 bg-forest-light rounded-full overflow-hidden mt-1">
+            <div id="progress-bar" class="h-full bg-gold transition-all duration-300" style="width: 7.7%"></div>
+          </div>
+        </div>
+        <button id="teacher-toggle" onclick="toggleTeacherNotes()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-gold/50 bg-forest-light hover:bg-gold hover:text-forest transition flex items-center gap-1.5">
+          <span aria-hidden="true">✎</span>
+          <span class="hidden sm:inline">Lehrer-Notizen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout Wrapper -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation (13 Stages) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[66px] left-0 z-40 lg:z-10 h-full lg:h-[calc(100vh-66px)] w-72 bg-parchment border-r border-gold/30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+      <div class="p-4 border-b border-gold/25 flex items-center justify-between">
+        <span class="font-serif text-sm font-semibold text-forest uppercase tracking-wider">Unterrichtsplan</span>
+        <button onclick="toggleSidebar()" class="lg:hidden text-berry font-bold text-lg px-2">&times;</button>
+      </div>
+      <nav id="stage-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <!-- Populated by JS -->
+      </nav>
+      <div class="p-4 border-t border-gold/25 text-xs text-forest/70 flex items-center gap-2">
+        <span class="text-gold">★</span>
+        <span>Winter-Edition · Marco Polo Video</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-10 min-w-0">
+      <div class="max-w-3xl mx-auto">
+
+        <!-- STAGE 1: WARM-UP -->
+        <section id="stage-1" class="stage-panel active">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">1. Einstieg · Warm-up</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Entweder … oder …?</h2>
+            <p class="text-charcoal/80 mt-2">Wähle deinen Favoriten und erkläre kurz: <strong>Warum?</strong></p>
+            <div class="teacher-note hidden mt-3 p-3 rounded-lg bg-gold-soft/70 border-l-4 border-gold text-xs text-charcoal">
+              <strong>Teacher note:</strong> Keep it light and conversational (2–3 min). Encourage B1 connectors like <em>weil, denn, lieber … als</em>.
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Question 1 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gold/25">
+              <p class="text-xs font-semibold uppercase tracking-wider text-gold mb-3">Frage 1 · Getränke & Stimmung</p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <button onclick="selectWarmup(1, 0, this)" class="warmup-btn-1 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">🍷</span>
+                  <span class="font-medium text-forest">Glühwein auf dem Weihnachtsmarkt</span>
+                </button>
+                <button onclick="selectWarmup(1, 1, this)" class="warmup-btn-1 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">☕</span>
+                  <span class="font-medium text-forest">Heiße Schokolade am Kamin</span>
+                </button>
+              </div>
+              <p id="warmup-prompt-1" class="hidden mt-3 text-sm text-berry italic">→ Interessante Wahl! <strong>Warum</strong> magst du das im Winter lieber?</p>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gold/25">
+              <p class="text-xs font-semibold uppercase tracking-wider text-gold mb-3">Frage 2 · Winter-Abenteuer</p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <button onclick="selectWarmup(2, 0, this)" class="warmup-btn-2 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">⛷️</span>
+                  <span class="font-medium text-forest">Skifahren in den Alpen</span>
+                </button>
+                <button onclick="selectWarmup(2, 1, this)" class="warmup-btn-2 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">🌌</span>
+                  <span class="font-medium text-forest">Nordlichter in Norwegen</span>
+                </button>
+              </div>
+              <p id="warmup-prompt-2" class="hidden mt-3 text-sm text-berry italic">→ Super! Was reizt dich daran besonders?</p>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gold/25">
+              <p class="text-xs font-semibold uppercase tracking-wider text-gold mb-3">Frage 3 · Reiseart</p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <button onclick="selectWarmup(3, 0, this)" class="warmup-btn-3 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">🏛️</span>
+                  <span class="font-medium text-forest">Städtetrip mit wenig Touristen</span>
+                </button>
+                <button onclick="selectWarmup(3, 1, this)" class="warmup-btn-3 text-left p-4 rounded-xl border-2 border-parchment hover:border-forest transition flex items-center gap-3">
+                  <span class="text-2xl">❄️</span>
+                  <span class="font-medium text-forest">Urlaub tief im Schnee</span>
+                </button>
+              </div>
+              <p id="warmup-prompt-3" class="hidden mt-3 text-sm text-berry italic">→ Erzähl kurz: Wie sieht dein perfektes Wochenende dort aus?</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 2: LEAD-IN -->
+        <section id="stage-2" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">2. Hinführung · Lead-in</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Reisetrends im Winter</h2>
+            <div class="teacher-note hidden mt-3 p-3 rounded-lg bg-gold-soft/70 border-l-4 border-gold text-xs text-charcoal">
+              <strong>Teacher note:</strong> Read the quote aloud together. Brainstorm 3–4 winter travel trends before jumping to vocabulary.
+            </div>
+          </div>
+
+          <div class="bg-forest text-cream rounded-2xl p-7 sm:p-9 shadow-md border border-gold/40 text-center mb-6">
+            <span class="text-gold text-3xl font-serif leading-none">„</span>
+            <p class="font-serif text-xl sm:text-2xl italic leading-relaxed mt-1">
+              Europa im Winter – das ist mehr als nur Glühwein und grauer Himmel.
+            </p>
+            <p class="text-xs uppercase tracking-widest text-gold/90 mt-4">— Marco Polo Reisemagazin</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25">
+            <h3 class="font-serif text-xl font-semibold text-forest mb-4">Diskussion</h3>
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-berry text-cream flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                <p class="text-charcoal">Wohin reisen die Menschen heute im Winter besonders gern?</p>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-berry text-cream flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <p class="text-charcoal">Was ist für dich ein echter „Wintertrend“ beim Reisen?</p>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-full bg-berry text-cream flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                <p class="text-charcoal">Hat sich das Reisen im Winter in den letzten Jahren verändert? Wie?</p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- STAGE 3: VOCABULARY IN CONTEXT -->
+        <section id="stage-3" class="stage-panel">
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">3. Wortschatz im Kontext</span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Wichtige Wörter aus dem Video</h2>
+            </div>
+            <button onclick="toggleTranslations()" class="px-3.5 py-2 rounded-xl bg-parchment hover:bg-gold-soft border border-gold/40 text-forest text-xs font-semibold transition">
+              EN-Übersetzung zeigen / verstecken
+            </button>
+          </div>
+
+          <div class="teacher-note hidden mb-4 p-3 rounded-lg bg-gold-soft/70 border-l-4 border-gold text-xs text-charcoal">
+            <strong>Teacher note:</strong> Read the context sentences first and let the student guess the meaning before revealing English translations.
+          </div>
+
+          <!-- 10 Vocab Cards -->
+          <div id="vocab-grid" class="grid sm:grid-cols-2 gap-3 mb-8">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Controlled Practice: Gap-Fill -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">A. Gelenkte Übung (Lückentext)</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Controlled</span>
+            </div>
+            <div class="bg-parchment/70 rounded-xl p-3 text-xs text-forest font-medium mb-4 flex flex-wrap gap-2">
+              <span class="px-2 py-1 bg-white rounded-lg border border-gold/30">Thermalquellen</span>
+              <span class="px-2 py-1 bg-white rounded-lg border border-gold/30">Warteschlange</span>
+              <span class="px-2 py-1 bg-white rounded-lg border border-gold/30">Geheimtipp</span>
+              <span class="px-2 py-1 bg-white rounded-lg border border-gold/30">festlich beleuchtet</span>
+              <span class="px-2 py-1 bg-white rounded-lg border border-gold/30">verschneit</span>
+            </div>
+            <div class="space-y-3 text-sm leading-relaxed">
+              <p>1. Im Dezember ist die ganze Altstadt <input id="vgap-1" type="text" class="border-b-2 border-forest/40 focus:border-berry bg-cream/60 px-2 py-0.5 rounded outline-none w-40" placeholder="..." /> und riecht nach Zimt.</p>
+              <p>2. In Island kann man bei Minusgraden in warmen <input id="vgap-2" type="text" class="border-b-2 border-forest/40 focus:border-berry bg-cream/60 px-2 py-0.5 rounded outline-none w-40" placeholder="..." /> baden.</p>
+              <p>3. Im Winter gibt es vor dem Kolosseum kaum eine <input id="vgap-3" type="text" class="border-b-2 border-forest/40 focus:border-berry bg-cream/60 px-2 py-0.5 rounded outline-none w-40" placeholder="..." />.</p>
+              <p>4. Die Stadt Tallinn gilt als echter <input id="vgap-4" type="text" class="border-b-2 border-forest/40 focus:border-berry bg-cream/60 px-2 py-0.5 rounded outline-none w-40" placeholder="..." /> für Weihnachtsfans.</p>
+              <p>5. Vom Zugfenster aus sieht man eine wunderschöne, <input id="vgap-5" type="text" class="border-b-2 border-forest/40 focus:border-berry bg-cream/60 px-2 py-0.5 rounded outline-none w-40" placeholder="..." /> Landschaft.</p>
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <button onclick="checkVocabGap()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-cream text-sm font-medium transition">Antworten prüfen</button>
+              <span id="vgap-result" class="text-sm font-medium"></span>
+            </div>
+          </div>
+
+          <!-- Semi-controlled Practice -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">B. Halbgelenkte Übung</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Semi-controlled</span>
+            </div>
+            <p class="text-sm text-charcoal/80 mb-3">Beende die Sätze mit deinen eigenen Ideen:</p>
+            <ul class="space-y-2.5 text-sm">
+              <li>1. Mein persönlicher <strong>Geheimtipp</strong> für den Winter ist …</li>
+              <li>2. Wenn es mein <strong>Budget</strong> hergibt, möchte ich unbedingt …</li>
+              <li>3. Ich finde <strong>überfüllte</strong> Orte anstrengend, deshalb …</li>
+              <li>4. Ein unvergessliches <strong>Erlebnis</strong> im Schnee wäre für mich …</li>
+            </ul>
+            <button onclick="toggleElement('vocab-example')" class="mt-4 text-xs font-semibold text-berry hover:underline">Beispielantworten zeigen / verstecken</button>
+            <div id="vocab-example" class="hidden mt-3 p-3.5 rounded-xl bg-gold-soft/50 text-xs space-y-1.5 text-charcoal">
+              <p>• <em>Mein persönlicher Geheimtipp für den Winter ist das kleine Bergdorf in Tirol.</em></p>
+              <p>• <em>Wenn es mein Budget hergibt, möchte ich unbedingt eine Reise nach Lappland buchen.</em></p>
+              <p>• <em>Ich finde überfüllte Orte anstrengend, deshalb reise ich lieber in der Nebensaison.</em></p>
+              <p>• <em>Ein unvergessliches Erlebnis im Schnee wäre für mich eine Nacht unter Nordlichtern.</em></p>
+            </div>
+          </div>
+
+          <!-- Freer Practice -->
+          <div class="bg-gold-soft/50 rounded-2xl p-6 border border-gold/40">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <h3 class="font-serif text-xl font-semibold text-forest">C. Freie Übung</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-white text-berry font-medium">Freer</span>
+            </div>
+            <p class="text-sm text-charcoal">Beschreibe deinen perfekten Wintertag in Europa (4–5 Sätze). Verwende dabei mindestens <strong>4 neue Wörter</strong> aus der Liste oben.</p>
+          </div>
+        </section>
+
+        <!-- STAGE 4: PRE-WATCHING -->
+        <section id="stage-4" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">4. Vor dem Sehen · Pre-watching</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Was kommt im Video vor?</h2>
+            <p class="text-charcoal/80 mt-1">Video: <strong>„7 Dinge, die du diesen Winter in Europa unbedingt machen musst!“</strong> (Marco Polo · 04:01 Min.)</p>
+          </div>
+
+          <!-- Video Embed Card -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/25 mb-6">
+            <div class="relative w-full overflow-hidden rounded-xl bg-forest/10" style="padding-top: 56.25%;">
+              <iframe
+                class="absolute top-0 left-0 w-full h-full"
+                src="https://www.youtube.com/embed/KRSR9VAtuSw"
+                title="7 Dinge, die du diesen Winter in Europa unbedingt machen musst!"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal/70">
+              <span>Falls das Video hier nicht lädt, öffne es direkt auf YouTube:</span>
+              <a href="https://www.youtube.com/watch?v=KRSR9VAtuSw" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-berry text-cream font-medium hover:bg-berry-light transition">
+                Auf YouTube ansehen ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Prediction Task -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25">
+            <h3 class="font-serif text-xl font-semibold text-forest mb-2">Vermutung (Prediction)</h3>
+            <p class="text-sm text-charcoal/80 mb-4">Kreuze an: Welche <strong>Aktivitäten</strong> glaubst du, kommen im Video vor?</p>
+            <div class="grid sm:grid-cols-2 gap-2.5 text-sm">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Schlittschuhlaufen in den Niederlanden
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Nordlichter jagen
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Weihnachtsmärkte besuchen
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Baden am Strand im Sommerkleid
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Zugfahrt durch den Schnee
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Skifahren in den Alpen
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer hover:bg-gold-soft/40">
+                <input type="checkbox" class="accent-forest w-4 h-4" /> Winter-Citytrip in den Süden
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 5: WHILE-WATCHING -->
+        <section id="stage-5" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">5. Während des Sehens · While-watching</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Die 7 Winter-Tipps</h2>
+            <p class="text-charcoal/80 mt-1">Schau das Video an und prüfe deine Notizen.</p>
+          </div>
+
+          <!-- 7 Tips Summary Table -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gold/25 overflow-hidden mb-6">
+            <div class="p-4 bg-forest text-cream font-serif text-lg font-semibold flex items-center justify-between">
+              <span>Überblick: 7 Tipps aus dem Video</span>
+              <span class="text-gold text-sm">❄</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-parchment text-forest text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3">#</th>
+                    <th class="px-4 py-3">Aktivität</th>
+                    <th class="px-4 py-3">Orte / Highlights</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gold/20">
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">1</td><td class="px-4 py-2.5 font-medium">Schlittschuhlaufen auf Naturseen</td><td class="px-4 py-2.5 text-charcoal/80">Niederlande / Friesland, Elfstedentocht</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">2</td><td class="px-4 py-2.5 font-medium">Nordlichter jagen</td><td class="px-4 py-2.5 text-charcoal/80">Norwegen / Finnland – Tromsø, Abisko, Lappland</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">3</td><td class="px-4 py-2.5 font-medium">Heiße Quellen im Schnee</td><td class="px-4 py-2.5 text-charcoal/80">Island (Blue Lagoon) / Ungarn (Budapest, Széchenyi)</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">4</td><td class="px-4 py-2.5 font-medium">Weihnachtsmärkte wie im Märchen</td><td class="px-4 py-2.5 text-charcoal/80">Nürnberg, Straßburg, Wien, Prag, Tallinn, Valkenburg (Grotte)</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">5</td><td class="px-4 py-2.5 font-medium">Skifahren in den Alpen</td><td class="px-4 py-2.5 text-charcoal/80">Nachtskifahren, Raclette, Après-Ski</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">6</td><td class="px-4 py-2.5 font-medium">Zugfahrt durch den Schnee</td><td class="px-4 py-2.5 text-charcoal/80">Glacier Express (Schweiz), Polarzug (Norwegen)</td></tr>
+                  <tr><td class="px-4 py-2.5 font-bold text-berry">7</td><td class="px-4 py-2.5 font-medium">Winter-Citytrip mit wenig Touristen</td><td class="px-4 py-2.5 text-charcoal/80">Rom, Lissabon, Athen</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Richtig oder Falsch -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25">
+            <h3 class="font-serif text-xl font-semibold text-forest mb-4">Richtig oder Falsch?</h3>
+            <div id="tf-container" class="space-y-3 text-sm">
+              <!-- Populated by JS -->
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <button onclick="checkTF()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-cream text-sm font-medium transition">Antworten prüfen</button>
+              <span id="tf-result" class="text-sm font-medium"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 6: POST-WATCHING -->
+        <section id="stage-6" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">6. Nach dem Sehen · Post-watching</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Dein persönliches Ranking</h2>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <h3 class="font-serif text-xl font-semibold text-forest mb-3">Deine Top 3 aus dem Video</h3>
+            <p class="text-sm text-charcoal/80 mb-4">Notiere deine 3 Favoriten und erkläre kurz, warum sie dir gefallen:</p>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-gold text-forest font-bold flex items-center justify-center shrink-0">1</span>
+                <input type="text" placeholder="Platz 1 + Grund …" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/30 text-sm outline-none focus:border-forest" />
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-parchment text-forest font-bold flex items-center justify-center shrink-0">2</span>
+                <input type="text" placeholder="Platz 2 + Grund …" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/30 text-sm outline-none focus:border-forest" />
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-parchment text-forest font-bold flex items-center justify-center shrink-0">3</span>
+                <input type="text" placeholder="Platz 3 + Grund …" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/30 text-sm outline-none focus:border-forest" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25">
+            <h3 class="font-serif text-xl font-semibold text-forest mb-4">Diskussionsfragen</h3>
+            <ul class="space-y-3.5 text-sm">
+              <li class="p-3.5 rounded-xl bg-cream/70 border-l-4 border-berry">Welcher Geheimtipp (Tallinn, Valkenburg oder Budapest) überrascht dich am meisten? Warum?</li>
+              <li class="p-3.5 rounded-xl bg-cream/70 border-l-4 border-forest">Warum sind Winter-Citytrips nach Rom oder Lissabon aktuell ein Trend?</li>
+              <li class="p-3.5 rounded-xl bg-cream/70 border-l-4 border-gold">Welchen der 7 Tipps würdest du <em>nicht</em> machen? Warum nicht?</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- STAGE 7: GRAMMAR sich lassen + Infinitiv -->
+        <section id="stage-7" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">7. Grammatik</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest"><em>sich lassen</em> + Infinitiv</h2>
+            <p class="text-charcoal/80 mt-1">Passiv-Ersatzform für eine <strong>Möglichkeit</strong> (<em>können</em>)</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-5">
+            <div class="inline-block px-3 py-1 rounded-lg bg-forest text-cream text-xs font-semibold mb-4">Regel</div>
+            <p class="text-sm text-charcoal mb-4">
+              Mit <strong>sich lassen + Infinitiv</strong> drücken wir aus, dass man etwas tun <em>kann</em> (Alternative zu <em>kann man / kann … werden</em>).
+            </p>
+            <div class="space-y-3">
+              <div class="p-4 rounded-xl bg-parchment/70 border border-gold/30 flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
+                <span class="text-charcoal/70 sm:w-1/2">Man <strong>kann</strong> die Nordlichter gut sehen.</span>
+                <span class="hidden sm:inline text-gold font-bold">→</span>
+                <span class="font-semibold text-forest sm:w-1/2">Die Nordlichter <span class="text-berry">lassen sich</span> gut <span class="underline">sehen</span>.</span>
+              </div>
+              <div class="p-4 rounded-xl bg-parchment/70 border border-gold/30 flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
+                <span class="text-charcoal/70 sm:w-1/2">Diese Zugfahrt <strong>kann man</strong> früh buchen.</span>
+                <span class="hidden sm:inline text-gold font-bold">→</span>
+                <span class="font-semibold text-forest sm:w-1/2">Diese Zugfahrt <span class="text-berry">lässt sich</span> früh <span class="underline">buchen</span>.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gold/25">
+              <h3 class="font-serif text-lg font-semibold text-forest mb-2">Konjugation</h3>
+              <ul class="text-sm space-y-2">
+                <li><strong>Singular:</strong> <em>es <span class="text-berry">lässt sich</span> … (+ Infinitiv)</em></li>
+                <li><strong>Plural:</strong> <em>sie <span class="text-berry">lassen sich</span> … (+ Infinitiv)</em></li>
+              </ul>
+            </div>
+            <div class="bg-gold-soft/60 rounded-2xl p-5 border border-gold/40">
+              <h3 class="font-serif text-lg font-semibold text-forest mb-2">Extra-Tipp</h3>
+              <p class="text-sm text-charcoal">
+                Ohne Passiv-Bedeutung heißt <em>lassen</em> auch „etwas machen lassen“: <br />
+                <em>Ich lasse mir die Fotos ausdrucken.</em>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 8: PRACTICE sich lassen -->
+        <section id="stage-8" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">8. Übungen · sich lassen</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest"><em>sich lassen</em> + Infinitiv üben</h2>
+          </div>
+
+          <!-- Controlled -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">A. Forme die Sätze um</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Controlled</span>
+            </div>
+            <div class="space-y-4 text-sm">
+              <div>
+                <p class="mb-1">1. Man kann die Tickets online buchen.</p>
+                <p class="text-forest font-medium">→ Die Tickets <input id="sl-1" type="text" class="border-b-2 border-forest/40 px-2 py-0.5 bg-cream/60 rounded outline-none w-52" placeholder="... sich ... ?" /></p>
+              </div>
+              <div>
+                <p class="mb-1">2. Man kann Rom im Winter günstig besuchen.</p>
+                <p class="text-forest font-medium">→ Rom <input id="sl-2" type="text" class="border-b-2 border-forest/40 px-2 py-0.5 bg-cream/60 rounded outline-none w-56" placeholder="... sich ... ?" /></p>
+              </div>
+              <div>
+                <p class="mb-1">3. Man kann die Thermalquelle leicht erreichen.</p>
+                <p class="text-forest font-medium">→ Die Thermalquelle <input id="sl-3" type="text" class="border-b-2 border-forest/40 px-2 py-0.5 bg-cream/60 rounded outline-none w-56" placeholder="... sich ... ?" /></p>
+              </div>
+              <div>
+                <p class="mb-1">4. Man kann dort tolle Fotos machen.</p>
+                <p class="text-forest font-medium">→ Dort <input id="sl-4" type="text" class="border-b-2 border-forest/40 px-2 py-0.5 bg-cream/60 rounded outline-none w-56" placeholder="... sich ... ?" /></p>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button onclick="toggleElement('sl-solutions')" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-cream text-sm font-medium transition">Lösungen zeigen / verstecken</button>
+            </div>
+            <div id="sl-solutions" class="hidden mt-3 p-4 rounded-xl bg-gold-soft/60 text-xs space-y-1.5 text-forest font-medium">
+              <p>1. Die Tickets <strong>lassen sich</strong> online <strong>buchen</strong>.</p>
+              <p>2. Rom <strong>lässt sich</strong> im Winter günstig <strong>besuchen</strong>.</p>
+              <p>3. Die Thermalquelle <strong>lässt sich</strong> leicht <strong>erreichen</strong>.</p>
+              <p>4. Dort <strong>lassen sich</strong> tolle Fotos <strong>machen</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Semi-controlled -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">B. Bilde Sätze mit <em>sich lassen</em></h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Semi-controlled</span>
+            </div>
+            <ul class="space-y-2 text-sm text-charcoal">
+              <li>1. ein Winterurlaub in den Alpen / gut planen</li>
+              <li>2. warme Kleidung / leicht einpacken</li>
+              <li>3. ein Hotel in Tallinn / günstig finden</li>
+              <li>4. viele Weihnachtsmärkte / zu Fuß entdecken</li>
+            </ul>
+            <button onclick="toggleElement('sl-semi-sol')" class="mt-3 text-xs font-semibold text-berry hover:underline">Musterlösungen zeigen / verstecken</button>
+            <div id="sl-semi-sol" class="hidden mt-2 p-3.5 rounded-xl bg-parchment/70 text-xs space-y-1">
+              <p>• Ein Winterurlaub in den Alpen <strong>lässt sich</strong> gut planen.</p>
+              <p>• Warme Kleidung <strong>lässt sich</strong> leicht einpacken.</p>
+              <p>• Ein Hotel in Tallinn <strong>lässt sich</strong> günstig finden.</p>
+              <p>• Viele Weihnachtsmärkte <strong>lassen sich</strong> zu Fuß entdecken.</p>
+            </div>
+          </div>
+
+          <!-- Freer -->
+          <div class="bg-gold-soft/50 rounded-2xl p-6 border border-gold/40">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <h3 class="font-serif text-xl font-semibold text-forest">C. Werbeslogans schreiben</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-white text-berry font-medium">Freer</span>
+            </div>
+            <p class="text-sm text-charcoal">Schreibe <strong>3 Werbeslogans</strong> für ein Winter-Reisebüro mit <em>sich lassen + Infinitiv</em>.</p>
+            <p class="text-xs italic text-forest mt-2">Beispiel: „In Lappland lässt sich echte Magie erleben!“</p>
+          </div>
+        </section>
+
+        <!-- STAGE 9: SPEAKING (Role-play) -->
+        <section id="stage-9" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">9. Sprechen · Rollenspiel</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Im Reisebüro</h2>
+            <p class="text-charcoal/80 mt-1">Ziel: Empfehle 2 Reiseziele aus dem Video und benutze mindestens <strong>3 Sätze mit <em>sich lassen</em></strong>.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-berry">
+              <span class="text-xs font-bold uppercase tracking-wider text-berry">Rolle A · Kunde / Kundin</span>
+              <h3 class="font-serif text-xl font-semibold text-forest mt-1 mb-3">Kleines Budget</h3>
+              <ul class="text-sm space-y-2 text-charcoal">
+                <li>• Du möchtest im Januar eine Woche Urlaub in Europa machen.</li>
+                <li>• Dein Budget ist begrenzt.</li>
+                <li>• Du magst keine langen Warteschlangen.</li>
+                <li>• Frage nach Tipps für Anreise, Essen und Aktivitäten.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-forest">
+              <span class="text-xs font-bold uppercase tracking-wider text-forest">Rolle B · Reiseberater/in</span>
+              <h3 class="font-serif text-xl font-semibold text-forest mt-1 mb-3">Winter-Experte</h3>
+              <ul class="text-sm space-y-2 text-charcoal">
+                <li>• Empfehle 2 passende Ziele (z. B. Budapest, Rom, Tallinn oder Lissabon).</li>
+                <li>• Nutze <strong>sich lassen + Infinitiv</strong>:</li>
+                <li class="text-xs italic text-forest bg-parchment/70 p-2 rounded-lg">„Dort lässt sich viel entdecken.“ · „Die Flüge lassen sich günstig buchen.“</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 10: ADJEKTIVE AUF -bar -->
+        <section id="stage-10" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">10. Wortbildung</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Adjektive auf <em>-bar</em></h2>
+            <p class="text-charcoal/80 mt-1">Verbstamm + <strong>-bar</strong> = „kann gemacht werden“ (passive Möglichkeit)</p>
+          </div>
+
+          <div class="bg-forest text-cream rounded-2xl p-5 shadow-sm border border-gold/40 mb-6 text-center">
+            <p class="text-sm sm:text-base">
+              Die Hütte <strong>lässt sich</strong> online <strong>buchen</strong>. <span class="text-gold mx-2">=</span> Die Hütte ist online <strong class="text-gold">buchbar</strong>.
+            </p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">buchen →</p>
+              <p class="font-serif text-lg font-bold text-forest">buchbar</p>
+              <p class="text-xs text-berry mt-0.5">bookable</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">erreichen →</p>
+              <p class="font-serif text-lg font-bold text-forest">erreichbar</p>
+              <p class="text-xs text-berry mt-0.5">reachable</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">erleben →</p>
+              <p class="font-serif text-lg font-bold text-forest">erlebbar</p>
+              <p class="text-xs text-berry mt-0.5">experienceable</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">bezahlen →</p>
+              <p class="font-serif text-lg font-bold text-forest">bezahlbar / unbezahlbar</p>
+              <p class="text-xs text-berry mt-0.5">affordable / priceless</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">planen →</p>
+              <p class="font-serif text-lg font-bold text-forest">planbar</p>
+              <p class="text-xs text-berry mt-0.5">plannable</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+              <p class="text-xs text-charcoal/60">vergleichen →</p>
+              <p class="font-serif text-lg font-bold text-forest">vergleichbar / unvergleichbar</p>
+              <p class="text-xs text-berry mt-0.5">comparable / incomparable</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 11: PRACTICE -bar -->
+        <section id="stage-11" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">11. Übungen · Adjektive auf -bar</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Wortbildung trainieren</h2>
+          </div>
+
+          <!-- Controlled: Dropdowns -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">A. Wähle das passende Adjektiv</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Controlled</span>
+            </div>
+            <div class="space-y-3 text-sm">
+              <p>1. Die Tickets für den Polarzug sind nur noch bis Freitag
+                <select id="bar-1" class="border border-forest/40 rounded-lg px-2 py-1 bg-cream font-medium text-forest">
+                  <option value="">-- wählen --</option>
+                  <option value="buchbar">buchbar</option>
+                  <option value="erreichbar">erreichbar</option>
+                  <option value="bezahlbar">bezahlbar</option>
+                </select>.
+              </p>
+              <p>2. Budapest ist im Winter für junge Leute sehr gut
+                <select id="bar-2" class="border border-forest/40 rounded-lg px-2 py-1 bg-cream font-medium text-forest">
+                  <option value="">-- wählen --</option>
+                  <option value="planbar">planbar</option>
+                  <option value="bezahlbar">bezahlbar</option>
+                  <option value="vergleichbar">vergleichbar</option>
+                </select>.
+              </p>
+              <p>3. Das Bergdorf ist mit dem Zug leider schwer
+                <select id="bar-3" class="border border-forest/40 rounded-lg px-2 py-1 bg-cream font-medium text-forest">
+                  <option value="">-- wählen --</option>
+                  <option value="erreichbar">erreichbar</option>
+                  <option value="buchbar">buchbar</option>
+                  <option value="erlebbar">erlebbar</option>
+                </select>.
+              </p>
+              <p>4. Die Stimmung auf dem Weihnachtsmarkt in Tallinn ist einfach
+                <select id="bar-4" class="border border-forest/40 rounded-lg px-2 py-1 bg-cream font-medium text-forest">
+                  <option value="">-- wählen --</option>
+                  <option value="planbar">planbar</option>
+                  <option value="unbezahlbar">unbezahlbar</option>
+                  <option value="buchbar">buchbar</option>
+                </select>.
+              </p>
+              <p>5. Das Wetter in den Alpen ist im Dezember nicht immer genau
+                <select id="bar-5" class="border border-forest/40 rounded-lg px-2 py-1 bg-cream font-medium text-forest">
+                  <option value="">-- wählen --</option>
+                  <option value="planbar">planbar</option>
+                  <option value="erreichbar">erreichbar</option>
+                  <option value="buchbar">buchbar</option>
+                </select>.
+              </p>
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <button onclick="checkBar()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-cream text-sm font-medium transition">Antworten prüfen</button>
+              <span id="bar-result" class="text-sm font-medium"></span>
+            </div>
+          </div>
+
+          <!-- Semi-controlled -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="font-serif text-xl font-semibold text-forest">B. Von <em>sich lassen</em> zu <em>-bar</em></h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-parchment text-forest font-medium">Semi-controlled</span>
+            </div>
+            <ul class="space-y-2 text-sm">
+              <li>1. Der Glacier Express lässt sich online buchen.</li>
+              <li>2. Die Altstadt lässt sich gut zu Fuß erreichen.</li>
+              <li>3. Diese Winterreise lässt sich gut bezahlen.</li>
+              <li>4. Die Nordlichter lassen sich nicht vergleichen.</li>
+            </ul>
+            <button onclick="toggleElement('bar-semi-sol')" class="mt-3 text-xs font-semibold text-berry hover:underline">Lösungen zeigen / verstecken</button>
+            <div id="bar-semi-sol" class="hidden mt-2 p-3.5 rounded-xl bg-parchment/70 text-xs space-y-1 font-medium text-forest">
+              <p>1. Der Glacier Express ist online <strong>buchbar</strong>.</p>
+              <p>2. Die Altstadt ist gut zu Fuß <strong>erreichbar</strong>.</p>
+              <p>3. Diese Winterreise ist gut <strong>bezahlbar</strong>.</p>
+              <p>4. Die Nordlichter sind <strong>unvergleichbar</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Freer -->
+          <div class="bg-gold-soft/50 rounded-2xl p-6 border border-gold/40">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <h3 class="font-serif text-xl font-semibold text-forest">C. Traumziel beschreiben</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-white text-berry font-medium">Freer</span>
+            </div>
+            <p class="text-sm text-charcoal">Beschreibe dein Traum-Winterziel in 3–4 Sätzen. Nutze dabei mindestens <strong>3 Adjektive auf -bar</strong> (und eines davon mit der Vorsilbe <strong>un-</strong>).</p>
+          </div>
+        </section>
+
+        <!-- STAGE 12: SPEAKING (Mini-presentation) -->
+        <section id="stage-12" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">12. Sprechen · Abschlussdiskussion</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Mein ultimativer Winter-Reisetrend 2026/27</h2>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25">
+            <p class="text-sm text-charcoal/80 mb-4">Bereite eine kurze <strong>Mini-Präsentation (1–2 Minuten)</strong> vor. Nutze diese Checkliste:</p>
+            <div class="space-y-3 text-sm">
+              <label class="flex items-start gap-3 p-3.5 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer">
+                <input type="checkbox" class="accent-forest w-4 h-4 mt-0.5" />
+                <span><strong>Reiseziel:</strong> Wohin geht die Reise? (Stadt, Region, Land)</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer">
+                <input type="checkbox" class="accent-forest w-4 h-4 mt-0.5" />
+                <span><strong>Erlebnisse:</strong> Was <em>lässt sich</em> dort im Winter erleben / entdecken?</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer">
+                <input type="checkbox" class="accent-forest w-4 h-4 mt-0.5" />
+                <span><strong>Budget & Anreise:</strong> Ist es <em>bezahlbar</em> und gut <em>erreichbar</em>?</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-xl bg-cream/70 border border-gold/20 cursor-pointer">
+                <input type="checkbox" class="accent-forest w-4 h-4 mt-0.5" />
+                <span><strong>Geheimtipp:</strong> Was sollte man dort unbedingt machen?</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 13: HOMEWORK -->
+        <section id="stage-13" class="stage-panel">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-gold-soft text-berry text-xs font-semibold uppercase tracking-wider mb-2">13. Hausaufgaben</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest">Reiseblog oder Instagram-Post</h2>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gold/25 mb-5">
+            <p class="text-sm text-charcoal mb-4">
+              Schreibe einen kurzen <strong>Reiseblog-Beitrag</strong> oder eine <strong>Instagram-Caption (100–120 Wörter)</strong> über ein Winter-Reiseziel in Europa.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold mb-4">
+              <span class="px-3 py-1 rounded-full bg-forest text-cream">✓ mind. 5 neue Wörter</span>
+              <span class="px-3 py-1 rounded-full bg-berry text-cream">✓ 2 Sätze mit <em>sich lassen</em></span>
+              <span class="px-3 py-1 rounded-full bg-gold-soft text-forest border border-gold/40">✓ 3 Adjektive auf <em>-bar</em></span>
+            </div>
+
+            <textarea id="homework-text" rows="7" oninput="updateWordCount()" placeholder="Hier deinen Text schreiben …" class="w-full p-4 rounded-xl bg-cream border border-gold/30 text-sm leading-relaxed outline-none focus:border-forest resize-y"></textarea>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span id="word-count" class="text-xs text-charcoal/70 font-medium">0 Wörter</span>
+              <button onclick="copyHomework()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-cream text-xs font-semibold transition flex items-center gap-1.5">
+                Text kopieren
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-forest text-cream rounded-2xl p-5 text-center border border-gold/40">
+            <p class="font-serif text-lg text-gold">Vielen Dank für deine tolle Stunde! ✦</p>
+            <p class="text-xs text-cream/80 mt-1">Frohes Lernen & eine schöne Winterzeit!</p>
+          </div>
+        </section>
+
+        <!-- Bottom Prev / Next Navigation -->
+        <div class="mt-10 pt-6 border-t border-gold/30 flex items-center justify-between gap-4">
+          <button id="prev-btn" onclick="changeStage(-1)" class="px-4 sm:px-5 py-2.5 rounded-xl bg-parchment hover:bg-gold-soft border border-gold/40 text-forest text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Zurück
+          </button>
+          <span id="bottom-step" class="text-xs text-charcoal/60 font-medium hidden sm:inline">1 / 13</span>
+          <button id="next-btn" onclick="changeStage(1)" class="px-4 sm:px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-cream text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Weiter →
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const totalStages = 13;
+    let currentStage = 1;
+    let showTranslations = false;
+    let showTeacherNotes = false;
+
+    const stageTitles = [
+      'Warm-up',
+      'Lead-in',
+      'Wortschatz im Kontext',
+      'Pre-watching',
+      'While-watching',
+      'Post-watching',
+      'Grammatik: sich lassen',
+      'Übungen: sich lassen',
+      'Sprechen: Reisebüro',
+      'Adjektive auf -bar',
+      'Übungen: -bar',
+      'Sprechen: Präsentation',
+      'Hausaufgaben'
+    ];
+
+    const vocabItems = [
+      { word: 'die Thermalquelle, -n', en: 'hot spring', sentence: 'In Island baden Touristen mitten im Schnee in einer warmen Thermalquelle.' },
+      { word: 'festlich beleuchtet', en: 'festively illuminated', sentence: 'Die Altstadt von Straßburg ist im Dezember festlich beleuchtet.' },
+      { word: 'der Geheimtipp, -s', en: 'insider tip', sentence: 'Der Weihnachtsmarkt in Tallinn gilt noch als echter Geheimtipp.' },
+      { word: 'überfüllt', en: 'overcrowded', sentence: 'Im Winter sind berühmte Sehenswürdigkeiten selten überfüllt.' },
+      { word: 'die Warteschlange, -n', en: 'queue / line', sentence: 'Vor dem Museum gab es keine lange Warteschlange.' },
+      { word: 'das Erlebnis, -se', en: 'experience', sentence: 'Eine Zugfahrt durch die Alpen ist ein unvergessliches Erlebnis.' },
+      { word: 'buchbar / früh buchen', en: 'bookable / to book early', sentence: 'Beliebte Züge sollte man möglichst früh buchen.' },
+      { word: 'verschneit', en: 'snow-covered', sentence: 'Wir wanderten durch einen ruhigen, verschneiten Wald.' },
+      { word: 'das Budget, -s', en: 'budget', sentence: 'Wenn es das Budget hergibt, fliegen wir nach Norwegen.' },
+      { word: 'die Altstadt, "e', en: 'old town', sentence: 'Die historische Altstadt von Prag sieht im Schnee wie im Märchen aus.' }
+    ];
+
+    const tfItems = [
+      { text: '1. In den Niederlanden kann man manchmal auf Naturseen Schlittschuh laufen.', answer: true },
+      { text: '2. In Budapest gibt es keine warmen Thermalquellen.', answer: false },
+      { text: '3. In Valkenburg findet ein Weihnachtsmarkt in einer Grotte statt.', answer: true },
+      { text: '4. Der Glacier Express fährt durch Spanien.', answer: false },
+      { text: '5. Rom, Lissabon und Athen haben im Winter weniger Touristen.', answer: true }
+    ];
+
+    function initApp() {
+      renderNav();
+      renderVocab();
+      renderTF();
+      updateUI();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = stageTitles.map((title, idx) => {
+        const num = idx + 1;
+        return `
+          <button onclick="goToStage(${num})" id="nav-btn-${num}"
+            class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 transition">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 nav-num">${num}</span>
+            <span class="truncate">${title}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderVocab() {
+      const grid = document.getElementById('vocab-grid');
+      grid.innerHTML = vocabItems.map((item, i) => `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gold/25">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-semibold text-forest text-sm">${i + 1}. ${item.word}</p>
+            <span class="vocab-en ${showTranslations ? '' : 'hidden'} text-[11px] px-2 py-0.5 rounded-full bg-gold-soft text-berry font-medium shrink-0">${item.en}</span>
+          </div>
+          <p class="text-xs text-charcoal/80 mt-2 italic">„${item.sentence}“</p>
+        </div>
+      `).join('');
+    }
+
+    function renderTF() {
+      const container = document.getElementById('tf-container');
+      container.innerHTML = tfItems.map((item, i) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-cream/70 border border-gold/20">
+          <span>${item.text}</span>
+          <div class="flex gap-2 shrink-0">
+            <label class="px-3 py-1 rounded-lg border border-forest/30 bg-white cursor-pointer text-xs font-medium flex items-center gap-1.5">
+              <input type="radio" name="tf-${i}" value="true" class="accent-forest" /> Richtig
+            </label>
+            <label class="px-3 py-1 rounded-lg border border-berry/30 bg-white cursor-pointer text-xs font-medium flex items-center gap-1.5">
+              <input type="radio" name="tf-${i}" value="false" class="accent-berry" /> Falsch
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function goToStage(num) {
+      currentStage = num;
+      updateUI();
+      // Close sidebar on mobile after selecting
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeStage(delta) {
+      const next = currentStage + delta;
+      if (next >= 1 && next <= totalStages) {
+        goToStage(next);
+      }
+    }
+
+    function updateUI() {
+      document.querySelectorAll('.stage-panel').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === currentStage);
+      });
+
+      document.querySelectorAll('#stage-nav button').forEach((btn, idx) => {
+        const isActive = idx + 1 === currentStage;
+        btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 transition ${
+          isActive
+            ? 'bg-forest text-cream shadow-sm'
+            : 'text-charcoal hover:bg-gold-soft/70'
+        }`;
+        const numSpan = btn.querySelector('.nav-num');
+        numSpan.className = `w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 nav-num ${
+          isActive ? 'bg-gold text-forest' : 'bg-white text-forest border border-gold/30'
+        }`;
+      });
+
+      const pct = (currentStage / totalStages) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-label').textContent = `Schritt ${currentStage} von ${totalStages}`;
+      document.getElementById('bottom-step').textContent = `${currentStage} / ${totalStages}`;
+
+      document.getElementById('prev-btn').disabled = currentStage === 1;
+      document.getElementById('next-btn').disabled = currentStage === totalStages;
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function toggleTeacherNotes() {
+      showTeacherNotes = !showTeacherNotes;
+      document.querySelectorAll('.teacher-note').forEach(el => {
+        el.classList.toggle('hidden', !showTeacherNotes);
+      });
+      const btn = document.getElementById('teacher-toggle');
+      btn.classList.toggle('bg-gold', showTeacherNotes);
+      btn.classList.toggle('text-forest', showTeacherNotes);
+    }
+
+    function toggleTranslations() {
+      showTranslations = !showTranslations;
+      document.querySelectorAll('.vocab-en').forEach(el => {
+        el.classList.toggle('hidden', !showTranslations);
+      });
+    }
+
+    function toggleElement(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function selectWarmup(qNum, idx, btn) {
+      document.querySelectorAll(`.warmup-btn-${qNum}`).forEach(b => {
+        b.classList.remove('border-forest', 'bg-gold-soft/50');
+        b.classList.add('border-parchment');
+      });
+      btn.classList.remove('border-parchment');
+      btn.classList.add('border-forest', 'bg-gold-soft/50');
+      document.getElementById(`warmup-prompt-${qNum}`).classList.remove('hidden');
+    }
+
+    function checkVocabGap() {
+      const answers = ['festlich beleuchtet', 'thermalquellen', 'warteschlange', 'geheimtipp', 'verschneit'];
+      let score = 0;
+      answers.forEach((ans, i) => {
+        const input = document.getElementById(`vgap-${i + 1}`);
+        const val = input.value.trim().toLowerCase();
+        if (val === ans) {
+          input.classList.remove('border-berry');
+          input.classList.add('border-forest', 'bg-green-50');
+          score++;
+        } else {
+          input.classList.remove('border-forest', 'bg-green-50');
+          input.classList.add('border-berry');
+        }
+      });
+      const res = document.getElementById('vgap-result');
+      res.textContent = `${score} von 5 richtig!`;
+      res.className = score === 5 ? 'text-sm font-semibold text-forest' : 'text-sm font-semibold text-berry';
+    }
+
+    function checkTF() {
+      let score = 0;
+      tfItems.forEach((item, i) => {
+        const selected = document.querySelector(`input[name="tf-${i}"]:checked`);
+        if (selected && (selected.value === String(item.answer))) {
+          score++;
+        }
+      });
+      const res = document.getElementById('tf-result');
+      res.textContent = `${score} von ${tfItems.length} richtig!`;
+      res.className = score === tfItems.length ? 'text-sm font-semibold text-forest' : 'text-sm font-semibold text-berry';
+    }
+
+    function checkBar() {
+      const answers = ['buchbar', 'bezahlbar', 'erreichbar', 'unbezahlbar', 'planbar'];
+      let score = 0;
+      answers.forEach((ans, i) => {
+        const sel = document.getElementById(`bar-${i + 1}`);
+        if (sel.value === ans) {
+          sel.classList.remove('border-berry');
+          sel.classList.add('border-forest', 'bg-green-50');
+          score++;
+        } else {
+          sel.classList.remove('border-forest', 'bg-green-50');
+          sel.classList.add('border-berry');
+        }
+      });
+      const res = document.getElementById('bar-result');
+      res.textContent = `${score} von 5 richtig!`;
+      res.className = score === 5 ? 'text-sm font-semibold text-forest' : 'text-sm font-semibold text-berry';
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('homework-text').value.trim();
+      const count = text ? text.split(/\s+/).length : 0;
+      document.getElementById('word-count').textContent = `${count} Wörter`;
+    }
+
+    function copyHomework() {
+      const ta = document.getElementById('homework-text');
+      if (!ta.value.trim()) {
+        showToast('Bitte schreibe zuerst einen Text.');
+        return;
+      }
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Hausaufgabe kopiert!');
+      } catch (e) {
+        showToast('Kopieren fehlgeschlagen.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
